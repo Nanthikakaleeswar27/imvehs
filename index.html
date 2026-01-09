@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Harvesting Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c1a2d 0%, #1a3a5f 100%);
+            color: #f0f8ff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0 30px;
+            border-bottom: 2px solid rgba(0, 200, 255, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, #00e0ff, #00ffaa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(0, 224, 255, 0.4);
+        }
+
+        .header-subtitle {
+            font-size: 1.2rem;
+            color: #a0d2ff;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* System Status Panel */
+        .system-panel {
+            background: rgba(16, 30, 46, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #00e0ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            font-size: 1.5rem;
+        }
+
+        /* Control Buttons */
+        .control-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #00cc66, #00aa55);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 204, 102, 0.4);
+        }
+
+        .btn-start:hover {
+            background: linear-gradient(135deg, #00dd77, #00bb66);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 204, 102, 0.6);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ff3366, #cc2255);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 51, 102, 0.4);
+        }
+
+        .btn-stop:hover {
+            background: linear-gradient(135deg, #ff4477, #dd3366);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 51, 102, 0.6);
+        }
+
+        /* Status Display */
+        .status-display {
+            background: rgba(10, 25, 47, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(0, 200, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .status-label {
+            font-size: 1.2rem;
+            color: #a0d2ff;
+            margin-bottom: 10px;
+        }
+
+        .status-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #00ffaa;
+            text-shadow: 0 0 10px rgba(0, 255, 170, 0.5);
+        }
+
+        .time-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(0, 200, 255, 0.7);
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* Driving Conditions */
+        .conditions-panel {
+            background: rgba(16, 30, 46, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .road-types {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .road-type {
+            background: rgba(10, 25, 47, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .road-type:hover {
+            transform: translateX(5px);
+            background: rgba(20, 40, 70, 0.9);
+        }
+
+        .road-type.active {
+            background: rgba(20, 40, 70, 0.95);
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+        }
+
+        .road-type.rough { border-left-color: #ff9900; }
+        .road-type.smooth { border-left-color: #00ccff; }
+        .road-type.bumpy { border-left-color: #ff3366; }
+
+        .road-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .road-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .road-icon {
+            font-size: 1.3rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .road-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .vibration {
+            color: #ffcc00;
+            font-weight: 600;
+        }
+
+        .power {
+            color: #00ffaa;
+            font-weight: 600;
+        }
+
+        .road-type.rough .road-name { color: #ff9900; }
+        .road-type.smooth .road-name { color: #00ccff; }
+        .road-type.bumpy .road-name { color: #ff3366; }
+
+        /* Footer */
+        .footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #88aadd;
+            font-size: 0.9rem;
+        }
+
+        /* Animation for active road type */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 200, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 200, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 200, 255, 0); }
+        }
+
+        .road-type.active {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive design */
+        @media (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-buttons {
+                flex-direction: column;
+            }
+            
+            .road-details {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <div>
+                <h1>ENERGY HARVESTING</h1>
+                <div class="header-subtitle">Real-time Vibration Energy Recovery System</div>
+            </div>
+            <div class="time-display" id="current-time">08:10:28</div>
+        </div>
+
+        <div class="system-panel">
+            <div class="panel-title">
+                <i class="fas fa-bolt"></i>
+                SYSTEM CONTROL
+            </div>
+            
+            <div class="control-buttons">
+                <button class="btn btn-start" id="start-btn">
+                    <i class="fas fa-play-circle"></i>
+                    START SIMULATION
+                </button>
+                <button class="btn btn-stop" id="stop-btn">
+                    <i class="fas fa-stop-circle"></i>
+                    STOP
+                </button>
+            </div>
+            
+            <div class="status-display">
+                <div class="status-label">SYSTEM STATUS</div>
+                <div class="status-value" id="status-value">READY</div>
+            </div>
+            
+            <div class="panel-title">
+                <i class="fas fa-chart-line"></i>
+                ENERGY METRICS
+            </div>
+            
+            <div class="energy-metrics">
+                <div class="road-details">
+                    <div>Current Vibration: <span class="vibration" id="current-vibration">0.0 m/s²</span></div>
+                    <div>Power Generated: <span class="power" id="current-power">0W</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="conditions-panel">
+            <div class="panel-title">
+                <i class="fas fa-road"></i>
+                DRIVING CONDITIONS
+            </div>
+            
+            <div class="road-types">
+                <div class="road-type smooth active" data-type="smooth">
+                    <div class="road-header">
+                        <div class="road-name">
+                            <div class="road-icon">
+                                <i class="fas fa-road"></i>
+                            </div>
+                            HIGHWAY
+                        </div>
+                    </div>
+                    <div>Smooth paved roads with minimal vibration</div>
+                    <div class="road-details">
+                        <div class="vibration">0.2-0.6 m/s²</div>
+                        <div class="power">⭐ 8-15W</div>
+                    </div>
+                </div>
+                
+                <div class="road-type rough" data-type="rough">
+                    <div class="road-header">
+                        <div class="road-name">
+                            <div class="road-icon">
+                                <i class="fas fa-city"></i>
+                            </div>
+                            CITY ROADS
+                        </div>
+                    </div>
+                    <div>Urban roads with moderate vibration levels</div>
+                    <div class="road-details">
+                        <div class="vibration">1.0-3.0 m/s²</div>
+                        <div class="power">⭐ 18-35W</div>
+                    </div>
+                </div>
+                
+                <div class="road-type bumpy" data-type="bumpy">
+                    <div class="road-header">
+                        <div class="road-name">
+                            <div class="road-icon">
+                                <i class="fas fa-mountain"></i>
+                            </div>
+                            OFF-ROAD
+                        </div>
+                    </div>
+                    <div>Rough terrain with high vibration energy potential</div>
+                    <div class="road-details">
+                        <div class="vibration">1.0-4.0+ m/s²</div>
+                        <div class="power">⭐ 20-40+W</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Real-time Vibration Energy Recovery System Dashboard | Energy Harvesting Monitoring Interface</p>
+            <p>Simulation updates every second. All power values are estimates based on road conditions.</p>
+        </div>
+    </div>
+
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // Initialize time
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // Road type selection
+        const roadTypes = document.querySelectorAll('.road-type');
+        roadTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                // Remove active class from all
+                roadTypes.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked
+                type.classList.add('active');
+                
+                // Update current vibration and power based on selection
+                const vibration = type.querySelector('.vibration').textContent;
+                const power = type.querySelector('.power').textContent;
+                
+                // Extract values from ranges (taking the midpoint)
+                const vibRange = vibration.split('-')[0];
+                const powRange = power.split(' ')[1];
+                
+                document.getElementById('current-vibration').textContent = vibRange + ' m/s²';
+                document.getElementById('current-power').textContent = powRange;
+            });
+        });
+        
+        // Start/Stop buttons
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const statusValue = document.getElementById('status-value');
+        
+        startBtn.addEventListener('click', () => {
+            statusValue.textContent = 'RUNNING';
+            statusValue.style.color = '#00ffaa';
+            statusValue.style.textShadow = '0 0 10px rgba(0, 255, 170, 0.7)';
+            
+            // If no road is selected, select the first one
+            if (!document.querySelector('.road-type.active')) {
+                document.querySelector('.road-type').classList.add('active');
+            }
+            
+            // Update power display with random value in range
+            const activeRoad = document.querySelector('.road-type.active');
+            const powerText = activeRoad.querySelector('.power').textContent;
+            const powerRange = powerText.match(/\d+/g);
+            
+            if (powerRange && powerRange.length >= 2) {
+                const minPower = parseInt(powerRange[0]);
+                const maxPower = parseInt(powerRange[1]);
+                const randomPower = Math.floor(Math.random() * (maxPower - minPower + 1)) + minPower;
+                document.getElementById('current-power').textContent = randomPower + 'W';
+            }
+        });
+        
+        stopBtn.addEventListener('click', () => {
+            statusValue.textContent = 'STOPPED';
+            statusValue.style.color = '#ff3366';
+            statusValue.style.textShadow = '0 0 10px rgba(255, 51, 102, 0.7)';
+            document.getElementById('current-power').textContent = '0W';
+            document.getElementById('current-vibration').textContent = '0.0 m/s²';
+        });
+        
+        // Simulate active road change every 10 seconds for demo
+        setInterval(() => {
+            if (statusValue.textContent === 'RUNNING') {
+                const roads = document.querySelectorAll('.road-type');
+                const randomIndex = Math.floor(Math.random() * roads.length);
+                
+                // Remove active class from all
+                roads.forEach(t => t.classList.remove('active'));
+                // Add active class to random
+                roads[randomIndex].classList.add('active');
+                
+                // Update display with new values
+                const activeRoad = document.querySelector('.road-type.active');
+                const vibration = activeRoad.querySelector('.vibration').textContent;
+                const power = activeRoad.querySelector('.power').textContent;
+                
+                // Extract values from ranges
+                const vibRange = vibration.split('-')[0];
+                const powRange = power.split(' ')[1].split('-')[0];
+                
+                document.getElementById('current-vibration').textContent = vibRange + ' m/s²';
+                document.getElementById('current-power').textContent = powRange + 'W';
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
